@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
-  <title>YR • IA Cambio de Fachada (Mockup Local)</title>
+  <title>YR • IA Cambio de Fachada</title>
   <style>
     :root{
       --bg:#0b0b0f;
@@ -19,14 +19,36 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
     }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--txt)}
-    .wrap{max-width:1050px;margin:0 auto;padding:18px}
+    html, body { overflow-x: hidden; }
+
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--txt);
+
+      /* Responsive height (iOS-safe) */
+      min-height:100vh;
+      min-height:100svh;
+      min-height:100dvh;
+    }
+
+    .wrap{
+      max-width:1050px;
+      margin:0 auto;
+      padding:18px;
+
+      /* keep it tall on desktop and correct on iPhone */
+      min-height: calc(100vh - 36px);
+      min-height: calc(100svh - 36px);
+      min-height: calc(100dvh - 36px);
+    }
+
     .title{
       font-weight:900; letter-spacing:.2px; line-height:1.05;
       font-size: clamp(22px, 4vw, 40px);
       color:var(--red);
       margin:0 0 10px;
-      text-transform: none;
+      text-transform:none;
     }
     .sub{margin:0 0 16px;color:var(--muted);line-height:1.4}
     .card{
@@ -38,13 +60,14 @@
     }
     .grid{display:grid;gap:14px}
     @media(min-width:980px){ .grid{grid-template-columns: 420px 1fr} }
+
     label{display:block;font-weight:800;margin:10px 0 6px}
     input[type=file], textarea, select, input[type=color], input[type=range]{
       width:100%; border-radius:14px; border:1px solid #2b2b44;
       background:var(--chip); color:var(--txt);
       padding:12px; outline:none;
     }
-    textarea{min-height:90px;resize:vertical}
+    textarea{min-height:92px;resize:vertical}
     .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
     .btn{
       border:0; border-radius:14px; padding:12px 14px;
@@ -58,13 +81,7 @@
       background:var(--btn2); border:1px solid #3a3a5b; color:var(--txt);
     }
     .btn:disabled{opacity:.55;cursor:not-allowed}
-    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-    .chip{
-      background:var(--chip); border:1px solid #2b2b44; color:var(--txt);
-      border-radius:999px; padding:8px 10px; font-size:12px;
-      display:inline-flex; gap:8px; align-items:center;
-    }
-    .chip b{color:#fff}
+
     .tabs{display:flex;gap:8px;flex-wrap:wrap}
     .tab{
       padding:10px 12px; border-radius:999px;
@@ -75,23 +92,41 @@
     .hint{color:#9ea0c8;font-size:12px;line-height:1.35;margin-top:6px}
     .status{margin-top:10px;color:#cfcfff;font-size:13px}
     .status.err{color:#ff9aa5}
+
     .canvasWrap{
       background:#0f0f1a; border:1px dashed #2b2b44; border-radius:18px;
       padding:10px;
     }
     canvas{width:100%;height:auto;border-radius:14px;display:block;touch-action:none}
+
     .toolGroup{padding:10px;border-radius:14px;border:1px solid #2b2b44;background:rgba(15,15,26,.6)}
     .mini{font-size:12px;color:var(--muted)}
-    .split{display:grid;gap:10px}
-    @media(min-width:980px){ .split{grid-template-columns: 1fr 1fr} }
+
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .chip{
+      background:var(--chip); border:1px solid #2b2b44; color:var(--txt);
+      border-radius:999px; padding:8px 10px; font-size:12px;
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .chip b{color:#fff}
+
     .ba{display:none}
     .ba .bar{display:flex;gap:10px;align-items:center}
+
+    /* Prompt options row */
+    .promptRow{
+      display:grid;
+      gap:10px;
+    }
+    @media(min-width:980px){
+      .promptRow{ grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="title">IA Cambio de Fachada</div>
-    <p class="sub">Mockup GRATIS (corre en tu teléfono). Cambia <b>colores</b>, <b>materiales</b> y <b>estilo</b> con prompt + selección inteligente. No es “render final”, es un punto de partida.</p>
+    <p class="sub">Visualiza alternativas de estilo, materiales y color para tu fachada.</p>
 
     <div class="card grid">
       <!-- LEFT -->
@@ -99,41 +134,59 @@
         <label>1) Sube la foto</label>
         <input id="file" type="file" accept="image/*"/>
 
-        <label>2) Escribe tu prompt</label>
-        <textarea id="prompt" placeholder="Ej: estilo art déco miami, paredes stucco blanco hueso, detalles dorados, zócalo piedra, mantener ventanas oscuras."></textarea>
-        <div class="hint">Esto interpreta keywords (art déco, moderno, tropical, piedra, madera, blanco, negro, etc.).</div>
+        <label>2) Describe el resultado</label>
+
+        <!-- Options without labeling as presets/prompts -->
+        <div class="promptRow">
+          <select id="promptPick">
+            <option value="">Selecciona una idea…</option>
+            <option value="estilo art déco miami, stucco blanco hueso, detalles dorados, líneas verticales elegantes, mantener ventanas oscuras.">Art Déco (Miami)</option>
+            <option value="estilo moderno minimalista, fachada blanca/gris, acentos negros, materiales limpios, iluminación suave, mantener proporciones reales.">Moderno Minimal</option>
+            <option value="estilo tropical moderno, colores claros, madera cálida en acentos, vegetación integrada, sombras suaves, sensación caribeña.">Tropical Modern</option>
+            <option value="estilo industrial elegante, metal oscuro, concreto aparente, acentos madera, look urbano y sobrio.">Industrial</option>
+            <option value="fachada cálida contemporánea, tonos beige/arena, piedra en zócalo, molduras sutiles, look residencial premium.">Contemporáneo Cálido</option>
+            <option value="fachada tipo mediterráneo moderno, estuco claro, arcos sutiles, piedra clara, feeling resort.">Mediterráneo</option>
+          </select>
+
+          <textarea id="prompt" placeholder="Añade detalles específicos aquí (opcional)…"></textarea>
+        </div>
+
+        <div class="hint">Tip: selecciona una idea arriba y si quieres, añade detalles específicos abajo.</div>
 
         <label>3) Modo</label>
         <div class="tabs">
-          <button class="tab active" data-mode="rapido">Rápido (presets)</button>
+          <button class="tab active" data-mode="rapido">Rápido</button>
           <button class="tab" data-mode="materiales">Materiales</button>
-          <button class="tab" data-mode="pro">Pro (máscara)</button>
+          <button class="tab" data-mode="pro">Pro</button>
         </div>
 
         <div id="panelRapido" class="toolGroup" style="margin-top:10px;">
-          <div class="mini"><b>Rápido:</b> aplica un “look” completo (color grading + overlays) sin complicarte.</div>
-          <label>Preset</label>
+          <div class="mini"><b>Rápido:</b> aplica un “look” general (color + contraste + overlays).</div>
+
+          <label>Estilo</label>
           <select id="preset">
-            <option value="artdeco">Art Déco (Miami)</option>
-            <option value="moderno">Moderno Minimal</option>
-            <option value="tropical">Tropical Night</option>
-            <option value="rustico">Rústico Cálido</option>
+            <option value="artdeco">Art Déco</option>
+            <option value="moderno">Moderno</option>
+            <option value="tropical">Tropical</option>
+            <option value="rustico">Cálido</option>
           </select>
+
           <label>Intensidad</label>
           <input id="presetPower" type="range" min="0" max="100" value="60"/>
+
           <div class="row" style="margin-top:10px;">
-            <button class="btn" id="applyPreset">Aplicar preset</button>
+            <button class="btn" id="applyPreset">Aplicar</button>
             <button class="btn secondary" id="resetAll1">Reset</button>
           </div>
         </div>
 
         <div id="panelMateriales" class="toolGroup" style="margin-top:10px; display:none;">
-          <div class="mini"><b>Materiales:</b> toca una zona (ej. pared) para auto-seleccionar y aplicar pintura/material.</div>
+          <div class="mini"><b>Materiales:</b> toca la zona (pared) para auto-seleccionar y aplicar color/material.</div>
 
           <label>Acción</label>
           <select id="matAction">
-            <option value="paint">Pintar (color)</option>
-            <option value="material">Material (textura)</option>
+            <option value="paint">Color</option>
+            <option value="material">Material</option>
           </select>
 
           <div id="paintControls">
@@ -146,10 +199,10 @@
           <div id="materialControls" style="display:none;">
             <label>Material</label>
             <select id="material">
-              <option value="stucco">Stucco / Cemento fino</option>
-              <option value="stone">Piedra (textura)</option>
+              <option value="stucco">Stucco</option>
+              <option value="stone">Piedra</option>
               <option value="wood">Madera</option>
-              <option value="metal">Metal / aluminio</option>
+              <option value="metal">Metal</option>
               <option value="brick">Ladrillo</option>
             </select>
             <label>Fuerza</label>
@@ -158,31 +211,30 @@
             <input id="matScale" type="range" min="30" max="220" value="110"/>
           </div>
 
-          <label>Selección automática</label>
-          <div class="hint">Toca la pared/área en la imagen para seleccionar por color (flood-fill). Luego aplica.</div>
+          <div class="hint">Toca la pared/área en la imagen para seleccionar por color. Luego aplica.</div>
 
           <div class="row" style="margin-top:10px;">
-            <button class="btn" id="applySelection">Aplicar a selección</button>
+            <button class="btn" id="applySelection">Aplicar</button>
             <button class="btn ghost" id="clearSelection">Borrar selección</button>
             <button class="btn secondary" id="resetAll2">Reset</button>
           </div>
         </div>
 
         <div id="panelPro" class="toolGroup" style="margin-top:10px; display:none;">
-          <div class="mini"><b>Pro:</b> máscara manual (pincel) para precisión quirúrgica.</div>
+          <div class="mini"><b>Pro:</b> máscara manual (pincel) para precisión.</div>
 
           <label>Herramienta</label>
           <select id="brushMode">
-            <option value="add">Pincel (Añadir)</option>
-            <option value="erase">Borrador (Quitar)</option>
+            <option value="add">Pincel</option>
+            <option value="erase">Borrador</option>
           </select>
 
-          <label>Tamaño pincel</label>
+          <label>Tamaño</label>
           <input id="brushSize" type="range" min="6" max="70" value="26"/>
 
-          <label>Qué aplicar</label>
+          <label>Aplicar</label>
           <select id="proAction">
-            <option value="paint">Pintura (color)</option>
+            <option value="paint">Color</option>
             <option value="material">Material</option>
           </select>
 
@@ -209,16 +261,16 @@
           </div>
 
           <div class="row" style="margin-top:10px;">
-            <button class="btn" id="applyMask">Aplicar a máscara</button>
+            <button class="btn" id="applyMask">Aplicar</button>
             <button class="btn ghost" id="clearMask">Borrar máscara</button>
             <button class="btn secondary" id="resetAll3">Reset</button>
           </div>
 
-          <div class="hint">Tip: primero pinta la zona grande con el pincel, luego afina con borrador. Bien “Revit pero con pintura”.</div>
+          <div class="hint">Tip: pinta grande primero, luego afina con borrador.</div>
         </div>
 
         <div class="chips">
-          <div class="chip"><b>Tip:</b> Usa palabras: “art deco”, “moderno”, “tropical”, “stucco”, “piedra”, “madera”, “metal”, “blanco”, “negro”, “gris”, “beige”, “dorado”.</div>
+          <div class="chip"><b>Idea:</b> “stucco blanco”, “zócalo piedra”, “acentos madera”, “negro + dorado”, “art déco”, “moderno”.</div>
         </div>
 
         <div class="status" id="status"></div>
@@ -242,11 +294,6 @@
             <input id="baRange" type="range" min="0" max="100" value="50"/>
             <span class="mini">Después</span>
           </div>
-          <div class="hint">Mueve el slider. (Funciona si ya aplicaste algo.)</div>
-        </div>
-
-        <div class="hint" style="margin-top:10px;">
-          Esto corre local. Si el teléfono es lento, normal: es gratis y no usa servidores.
         </div>
       </div>
     </div>
@@ -256,54 +303,53 @@
 (() => {
   const $ = (id)=>document.getElementById(id);
 
-  // UI
   const file = $("file");
+  const promptPick = $("promptPick");
   const promptEl = $("prompt");
   const status = $("status");
   const canvas = $("c");
   const ctx = canvas.getContext("2d", { willReadFrequently:true });
 
-  // Modes/tabs
   let mode = "rapido";
   const tabs = [...document.querySelectorAll(".tab")];
   const panelRapido = $("panelRapido");
   const panelMateriales = $("panelMateriales");
   const panelPro = $("panelPro");
 
-  // Before/After
   const baWrap = $("ba");
   const baRange = $("baRange");
   let showBA = false;
   let baValue = 50;
 
-  // Base + working layers
   let baseImg = null;
   let baseW=0, baseH=0;
 
-  // Working image buffer (we draw onto this)
   let working = document.createElement("canvas");
   let wctx = working.getContext("2d", { willReadFrequently:true });
 
-  // Selection mask (auto flood fill)
   let selMask = document.createElement("canvas");
   let sm = selMask.getContext("2d", { willReadFrequently:true });
 
-  // Pro mask (brush)
   let proMask = document.createElement("canvas");
   let pm = proMask.getContext("2d", { willReadFrequently:true });
 
-  // Prompt-derived defaults
+  function getFullPrompt(){
+    const picked = (promptPick.value || "").trim();
+    const extra = (promptEl.value || "").trim();
+    if(picked && extra) return picked + " " + extra;
+    return picked || extra || "";
+  }
+
   function parsePrompt(txt){
     const t = (txt||"").toLowerCase();
-
     const has = (k)=>t.includes(k);
+
     const style =
       has("art deco")||has("art déco") ? "artdeco" :
       has("tropical")||has("caribe") ? "tropical" :
       has("moderno")||has("minimal") ? "moderno" :
-      has("rustic")||has("rúst") ? "rustico" : null;
+      has("cálid")||has("calid")||has("rustic")||has("rúst") ? "rustico" : null;
 
-    // color keywords (simple)
     const colorMap = [
       {keys:["blanco","white","hueso","ivory"], hex:"#f4f4f2"},
       {keys:["negro","black"], hex:"#101015"},
@@ -324,7 +370,7 @@
       has("madera")||has("wood") ? "wood" :
       has("metal")||has("alumin") ? "metal" :
       has("ladrillo")||has("brick") ? "brick" :
-      has("stucco")||has("cemento")||has("concreto") ? "stucco" : null;
+      has("stucco")||has("cemento")||has("concreto")||has("estuco") ? "stucco" : null;
 
     return { style, pickedColor, material };
   }
@@ -334,9 +380,7 @@
     status.className = "status" + (isErr ? " err" : "");
   }
 
-  // Resize canvas to image size (bounded)
   function fitToDevice(w,h){
-    // Keep native for processing; but cap huge photos for mobile performance.
     const maxSide = 1400;
     const scale = Math.min(1, maxSide / Math.max(w,h));
     return { w: Math.round(w*scale), h: Math.round(h*scale), scale };
@@ -364,16 +408,12 @@
       return;
     }
 
-    // BA mode: show base on left part, working on right part
     if(showBA){
       const cut = Math.round(baseW * (baValue/100));
-      // left base
       ctx.clearRect(0,0,baseW,baseH);
       ctx.drawImage(baseImg, 0,0, cut,baseH, 0,0, cut,baseH);
-      // right working
       ctx.drawImage(working, cut,0, baseW-cut,baseH, cut,0, baseW-cut,baseH);
 
-      // divider
       ctx.save();
       ctx.strokeStyle = "rgba(234,0,0,.9)";
       ctx.lineWidth = 3;
@@ -384,8 +424,6 @@
       ctx.drawImage(working,0,0);
     }
 
-    // Overlay selection/pro mask outlines for guidance (non-destructive)
-    // selection outline: draw mask alpha as red
     ctx.save();
     ctx.globalAlpha = 0.22;
     ctx.drawImage(selMask,0,0);
@@ -397,7 +435,6 @@
     ctx.restore();
   }
 
-  // Materials: generate procedural textures (no external assets)
   function makePattern(type, scale=110){
     const s = Math.max(30, Math.min(240, scale|0));
     const p = document.createElement("canvas");
@@ -409,7 +446,6 @@
     const rnd = (a,b)=>a+Math.random()*(b-a);
 
     if(type==="stucco"){
-      // noise + subtle specks
       const img = pctx.getImageData(0,0,s,s);
       for(let i=0;i<img.data.length;i+=4){
         const n = 120 + Math.random()*40;
@@ -472,21 +508,17 @@
     return ctx.createPattern(p, "repeat");
   }
 
-  // Apply paint/material to mask canvas
   function applyToMask(maskCanvas, action){
     if(!baseImg) return;
 
-    // prepare temp canvas
     const tmp = document.createElement("canvas");
     tmp.width = baseW; tmp.height = baseH;
     const tctx = tmp.getContext("2d", { willReadFrequently:true });
 
-    // base luminance to keep shading
     tctx.drawImage(working,0,0);
     const img = tctx.getImageData(0,0,baseW,baseH);
     const mask = maskCanvas.getContext("2d",{willReadFrequently:true}).getImageData(0,0,baseW,baseH);
 
-    // action config
     let power = 0.6;
     let paintHex = "#f4f4f2";
     let matType = "stucco";
@@ -501,7 +533,6 @@
       matScale = action.scale;
     }
 
-    // prep material layer if needed
     let matCanvas = null, mdata = null;
     if(action.kind==="material"){
       matCanvas = document.createElement("canvas");
@@ -512,23 +543,18 @@
       mdata = mctx.getImageData(0,0,baseW,baseH).data;
     }
 
-    // paint RGB
     const prgb = hexToRgb(paintHex);
 
     for(let i=0;i<img.data.length;i+=4){
       const a = mask.data[i+3]/255;
       if(a<=0.001) continue;
 
-      // original pixel
       const r = img.data[i], g = img.data[i+1], b = img.data[i+2];
-
-      // luminance for shading keep
       const lum = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
 
       let nr=r, ng=g, nb=b;
 
       if(action.kind==="paint"){
-        // tint while preserving shading: blend toward paint color scaled by lum
         const tr = prgb.r * (0.55 + 0.45*lum);
         const tg = prgb.g * (0.55 + 0.45*lum);
         const tb = prgb.b * (0.55 + 0.45*lum);
@@ -537,13 +563,10 @@
         ng = lerp(g, tg, k);
         nb = lerp(b, tb, k);
       }else{
-        // material: mix texture + keep shading
         const mr = mdata[i], mg = mdata[i+1], mb = mdata[i+2];
-        // shade material by luminance
         const sr = mr * (0.55 + 0.45*lum);
         const sg = mg * (0.55 + 0.45*lum);
         const sb = mb * (0.55 + 0.45*lum);
-
         const k = power * a;
         nr = lerp(r, sr, k);
         ng = lerp(g, sg, k);
@@ -557,7 +580,6 @@
 
     tctx.putImageData(img,0,0);
 
-    // commit
     wctx.clearRect(0,0,baseW,baseH);
     wctx.drawImage(tctx.canvas,0,0);
     draw();
@@ -566,9 +588,7 @@
   function applyPreset(kind, intensity){
     if(!baseImg) return;
 
-    // lightweight “look”: color grade + overlay lines
     const p = (intensity/100);
-
     const tmp = document.createElement("canvas");
     tmp.width = baseW; tmp.height = baseH;
     const tctx = tmp.getContext("2d", { willReadFrequently:true });
@@ -576,7 +596,6 @@
     tctx.drawImage(working,0,0);
     const img = tctx.getImageData(0,0,baseW,baseH);
 
-    // grade settings
     let sat = 1.05, contrast = 1.06, warm = 0;
     if(kind==="artdeco"){ sat=1.08; contrast=1.10; warm=12; }
     if(kind==="moderno"){ sat=0.96; contrast=1.12; warm=-8; }
@@ -586,15 +605,12 @@
     for(let i=0;i<img.data.length;i+=4){
       let r=img.data[i], g=img.data[i+1], b=img.data[i+2];
 
-      // warm shift
       r += warm*p; b -= warm*p*0.6;
 
-      // contrast about mid
       r = (r-128)* (1 + (contrast-1)*p) + 128;
       g = (g-128)* (1 + (contrast-1)*p) + 128;
       b = (b-128)* (1 + (contrast-1)*p) + 128;
 
-      // saturation (quick)
       const gray = 0.299*r + 0.587*g + 0.114*b;
       r = gray + (r-gray)*(1 + (sat-1)*p);
       g = gray + (g-gray)*(1 + (sat-1)*p);
@@ -604,7 +620,6 @@
     }
     tctx.putImageData(img,0,0);
 
-    // overlay: simple deco lines for artdeco
     tctx.save();
     tctx.globalAlpha = 0.25*p;
     if(kind==="artdeco"){
@@ -625,18 +640,15 @@
     draw();
   }
 
-  // Flood fill selection based on tapped color (fast-ish)
   function floodSelect(x,y, tolerance=28){
     if(!baseImg) return;
 
-    // read working pixels
     const img = wctx.getImageData(0,0,baseW,baseH);
     const data = img.data;
 
     const idx = (Math.floor(y)*baseW + Math.floor(x)) * 4;
     const sr = data[idx], sg = data[idx+1], sb = data[idx+2];
 
-    // clear selection mask
     sm.clearRect(0,0,baseW,baseH);
 
     const visited = new Uint8Array(baseW*baseH);
@@ -660,19 +672,16 @@
       const r=data[i], g=data[i+1], b=data[i+2];
       if(!match(r,g,b)) continue;
 
-      // paint mask pixel (red alpha)
       sm.fillStyle="rgba(234,0,0,0.95)";
       sm.fillRect(cx,cy,1,1);
 
-      // neighbors
       stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
     }
 
     draw();
-    setStatus("Selección creada. Ahora dale “Aplicar a selección”.");
+    setStatus("Selección lista.");
   }
 
-  // Brush mask painting
   let isDown=false;
   function paintMaskAt(x,y, add=true, size=26){
     pm.save();
@@ -694,7 +703,6 @@
     return {x,y};
   }
 
-  // Tabs
   tabs.forEach(t => t.addEventListener("click", () => {
     tabs.forEach(x=>x.classList.remove("active"));
     t.classList.add("active");
@@ -705,14 +713,34 @@
     panelPro.style.display = (mode==="pro") ? "block" : "none";
 
     setStatus(mode==="materiales"
-      ? "Modo Materiales: toca la pared para seleccionar."
+      ? "Toca una zona para seleccionar."
       : mode==="pro"
-      ? "Modo Pro: pinta la máscara con el pincel."
-      : "Modo Rápido: aplica un preset."
+      ? "Pinta la máscara con el pincel."
+      : "Selecciona estilo y aplica."
     );
   }));
 
-  // File load
+  // Apply picked idea into textarea only if textarea empty
+  promptPick.addEventListener("change", ()=>{
+    const v = promptPick.value;
+    if(!v) return;
+    // If user already wrote something, we keep it; pick becomes the base prompt
+    // (no auto overwrite)
+    const full = getFullPrompt();
+    const p = parsePrompt(full);
+    if(p.style) $("preset").value = p.style;
+    if(p.pickedColor) { $("paintColor").value = p.pickedColor; $("proColor").value = p.pickedColor; }
+    if(p.material) { $("material").value = p.material; $("proMat").value = p.material; }
+  });
+
+  promptEl.addEventListener("input", ()=>{
+    const full = getFullPrompt();
+    const p = parsePrompt(full);
+    if(p.style) $("preset").value = p.style;
+    if(p.pickedColor) { $("paintColor").value = p.pickedColor; $("proColor").value = p.pickedColor; }
+    if(p.material) { $("material").value = p.material; $("proMat").value = p.material; }
+  });
+
   file.addEventListener("change", async () => {
     const f = file.files?.[0];
     if(!f) return;
@@ -728,7 +756,6 @@
       selMask.width = baseW; selMask.height = baseH;
       proMask.width = baseW; proMask.height = baseH;
 
-      // draw base
       baseImg = document.createElement("canvas");
       baseImg.width = baseW; baseImg.height = baseH;
       baseImg.getContext("2d").drawImage(img,0,0,baseW,baseH);
@@ -737,20 +764,18 @@
       sm.clearRect(0,0,baseW,baseH);
       pm.clearRect(0,0,baseW,baseH);
 
-      // apply prompt defaults
-      const p = parsePrompt(promptEl.value);
+      const p = parsePrompt(getFullPrompt());
       if(p.style) $("preset").value = p.style;
       if(p.pickedColor) { $("paintColor").value = p.pickedColor; $("proColor").value = p.pickedColor; }
       if(p.material) { $("material").value = p.material; $("proMat").value = p.material; }
 
       draw();
-      setStatus("Foto cargada. Escoge modo y aplica.");
+      setStatus("Foto cargada.");
     };
     img.onerror = ()=>setStatus("No pude leer esa imagen.", true);
     img.src = URL.createObjectURL(f);
   });
 
-  // Canvas interactions
   canvas.addEventListener("pointerdown", (e) => {
     if(!baseImg) return;
     canvas.setPointerCapture(e.pointerId);
@@ -758,7 +783,6 @@
     const {x,y} = getXY(e);
 
     if(mode==="materiales"){
-      // tap to select
       floodSelect(x,y, 30);
     }else if(mode==="pro"){
       const add = ($("brushMode").value==="add");
@@ -778,7 +802,6 @@
   canvas.addEventListener("pointerup", ()=>isDown=false);
   canvas.addEventListener("pointercancel", ()=>isDown=false);
 
-  // Toggle BA
   $("toggleBeforeAfter").addEventListener("click", ()=>{
     if(!baseImg) return;
     showBA = !showBA;
@@ -790,16 +813,14 @@
     draw();
   });
 
-  // Download
   $("download").addEventListener("click", ()=>{
     if(!baseImg) return;
     const a = document.createElement("a");
-    a.download = "YR_mockup_fachada.png";
+    a.download = "YR_fachada_mockup.png";
     a.href = canvas.toDataURL("image/png");
     a.click();
   });
 
-  // Panel logic toggles
   $("matAction").addEventListener("change", ()=>{
     const v = $("matAction").value;
     $("paintControls").style.display = v==="paint" ? "block" : "none";
@@ -811,35 +832,31 @@
     $("proMaterial").style.display = v==="material" ? "block" : "none";
   });
 
-  // Apply preset
   $("applyPreset").addEventListener("click", ()=>{
     if(!baseImg) return setStatus("Primero sube una foto.", true);
-    const p = parsePrompt(promptEl.value);
+    const p = parsePrompt(getFullPrompt());
     const preset = p.style || $("preset").value;
     const power = Number($("presetPower").value);
     applyPreset(preset, power);
-    setStatus(`Preset aplicado: ${preset}.`);
+    setStatus("Aplicado.");
   });
 
-  // Apply selection
   $("applySelection").addEventListener("click", ()=>{
     if(!baseImg) return setStatus("Primero sube una foto.", true);
-
-    // prompt influences choices
-    const p = parsePrompt(promptEl.value);
+    const p = parsePrompt(getFullPrompt());
 
     const kind = $("matAction").value === "paint" ? "paint" : "material";
     if(kind==="paint"){
       const color = p.pickedColor || $("paintColor").value;
       const power = Number($("paintPower").value)/100;
       applyToMask(selMask, { kind:"paint", color, power });
-      setStatus("Aplicado a selección (pintura).");
+      setStatus("Aplicado.");
     }else{
       const mat = p.material || $("material").value;
       const power = Number($("matPower").value)/100;
       const scale = Number($("matScale").value);
       applyToMask(selMask, { kind:"material", mat, power, scale });
-      setStatus("Aplicado a selección (material).");
+      setStatus("Aplicado.");
     }
   });
 
@@ -850,24 +867,22 @@
     setStatus("Selección borrada.");
   });
 
-  // Apply mask
   $("applyMask").addEventListener("click", ()=>{
     if(!baseImg) return setStatus("Primero sube una foto.", true);
-
-    const p = parsePrompt(promptEl.value);
+    const p = parsePrompt(getFullPrompt());
     const kind = $("proAction").value;
 
     if(kind==="paint"){
       const color = p.pickedColor || $("proColor").value;
       const power = Number($("proPaintPower").value)/100;
       applyToMask(proMask, { kind:"paint", color, power });
-      setStatus("Aplicado a máscara (pintura).");
+      setStatus("Aplicado.");
     }else{
       const mat = p.material || $("proMat").value;
       const power = Number($("proMatPower").value)/100;
       const scale = Number($("proMatScale").value);
       applyToMask(proMask, { kind:"material", mat, power, scale });
-      setStatus("Aplicado a máscara (material).");
+      setStatus("Aplicado.");
     }
   });
 
@@ -878,20 +893,10 @@
     setStatus("Máscara borrada.");
   });
 
-  // Resets
   $("resetAll1").addEventListener("click", resetAll);
   $("resetAll2").addEventListener("click", resetAll);
   $("resetAll3").addEventListener("click", resetAll);
 
-  // Prompt defaults on input
-  promptEl.addEventListener("input", ()=>{
-    const p = parsePrompt(promptEl.value);
-    if(p.style) $("preset").value = p.style;
-    if(p.pickedColor) { $("paintColor").value = p.pickedColor; $("proColor").value = p.pickedColor; }
-    if(p.material) { $("material").value = p.material; $("proMat").value = p.material; }
-  });
-
-  // Helpers
   function lerp(a,b,t){ return a + (b-a)*t; }
   function clamp(v){ return Math.max(0, Math.min(255, v)); }
   function hexToRgb(hex){
@@ -906,4 +911,3 @@
 </script>
 </body>
 </html>
-
